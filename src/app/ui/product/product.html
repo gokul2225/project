@@ -1,0 +1,121 @@
+<div>
+  <button class="btn btn-secondary mb-3" (click)="toggleView()">
+    {{ showBooks ? 'Show Products' : 'Show Books' }}
+  </button>
+</div>
+
+<!-- Products Section -->
+<div *ngIf="!showBooks">
+  <h1><u>Our Products</u></h1>
+  <div class="row">
+    @for (item of products; track item.id) {
+      <div class="col-md-4 mb-4">
+        <div class="card h-100">
+          <img src="{{item.image}}" class="card-img-top" alt="{{item.title}}">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{item.title}}</h5>
+            <p class="card-text flex-grow-1">{{item.description | slice:0:100}}...</p>
+            <p class="card-text"><strong>${{item.price}}</strong></p>
+            <button class="btn btn-primary mt-auto">Add to Cart</button>
+            <button class="btn btn-outline-primary" (click)="viewDetails(item)" data-bs-toggle="modal" data-bs-target="#productModal">View Details</button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Modal -->
+  <div class="modal fade" id="productModal" tabindex="-1" *ngIf="selectedProduct" [class.show]="selectedProduct" [style.display]="selectedProduct ? 'block' : 'none'">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{selectedProduct.title}}</h5>
+          <button type="button" class="btn-close" (click)="closeModal()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <img src="{{selectedProduct.image}}" class="img-fluid" alt="{{selectedProduct.title}}">
+            </div>
+            <div class="col-md-6">
+              <p><strong>ID:</strong> {{selectedProduct.id}}</p>
+              <p><strong>Category:</strong> {{selectedProduct.category}}</p>
+              <p><strong>Description:</strong> {{selectedProduct.description}}</p>
+              <p><strong>Price:</strong> ${{selectedProduct.price}}</p>
+              <p><strong>Rating:</strong>
+                <span *ngFor="let star of getStars(selectedProduct.rating)">&#9733;</span>
+                ({{selectedProduct.rating}}/5)
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Close</button>
+          <button type="button" class="btn btn-primary">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show" *ngIf="selectedProduct"></div>
+</div>
+
+<!-- Books Section -->
+<div *ngIf="showBooks">
+  <h1><u>Search Books</u></h1>
+  <div class="mb-3">
+    <div class="input-group">
+      <input type="text" class="form-control" placeholder="Search for a book..." [(ngModel)]="searchQuery">
+      <button class="btn btn-primary" (click)="searchBooks()">Search</button>
+    </div>
+  </div>
+
+  <h2 *ngIf="books.length > 0" class="mt-4">Search Results</h2>
+  <div class="row">
+    @for (book of books; track book.key) {
+      <div class="col-md-4 mb-4">
+        <div class="card h-100">
+          <img [src]="getBookCover(book.cover_edition_key)" class="card-img-top" alt="{{book.title}}" style="height: 300px; object-fit: cover;">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{book.title}}</h5>
+            <p class="card-text flex-grow-1">
+              <strong>Author:</strong> {{book.author_name?.[0] || 'Unknown'}}
+            </p>
+            <p class="card-text">
+              <strong>First Published:</strong> {{book.first_publish_year || 'N/A'}}
+            </p>
+            <button class="btn btn-outline-primary" (click)="viewBookDetails(book)" data-bs-toggle="modal" data-bs-target="#bookModal">View Details</button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Book Modal -->
+  <div class="modal fade" id="bookModal" tabindex="-1" *ngIf="selectedBook" [class.show]="selectedBook" [style.display]="selectedBook ? 'block' : 'none'">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{selectedBook.title}}</h5>
+          <button type="button" class="btn-close" (click)="closeBookModal()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <img [src]="getBookCover(selectedBook.cover_edition_key)" class="img-fluid" alt="{{selectedBook.title}}">
+            </div>
+            <div class="col-md-6">
+              <p><strong>Title:</strong> {{selectedBook.title}}</p>
+              <p><strong>Author:</strong> {{selectedBook.author_name?.[0] || 'Unknown'}}</p>
+              <p><strong>First Published:</strong> {{selectedBook.first_publish_year}}</p>
+              <p><strong>Edition Count:</strong> {{selectedBook.edition_count}}</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeBookModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show" *ngIf="selectedBook"></div>
+</div>

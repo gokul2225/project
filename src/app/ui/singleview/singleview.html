@@ -1,0 +1,21 @@
+<div class="card-container">
+    <div class="card" *ngIf="singleproduct">
+        <img src="{{singleproduct.thumbnail}}" class="card-img-top" alt="{{singleproduct.title}}">
+        <div class="card-body">
+            <h5 class="card-title">{{singleproduct.title}}</h5>
+            <p class="card-text"><strong>ID: {{singleproduct.id}}</strong></p>
+            <p class="card-text"><strong>Category: {{singleproduct.category}}</strong></p>
+            <p class="card-text">{{singleproduct.description}}</p>
+            <p class="card-text"><strong>Price: ${{singleproduct.price}}</strong></p>
+            <p class="card-text">
+                Rating:
+                <span *ngFor="let star of getStars(singleproduct.rating)">&#9733;</span>
+                ({{singleproduct.rating}}/5)
+            </p>
+            <button class="btn btn-primary">Add to Cart</button>
+        </div>
+    </div>
+    <div *ngIf="!singleproduct">
+        <p>Loading product details...</p>
+    </div>
+</div>
